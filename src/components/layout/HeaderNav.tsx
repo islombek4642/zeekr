@@ -43,19 +43,19 @@ export function HeaderNav({ labels }: HeaderNavProps) {
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+            className={`group relative px-2.5 lg:px-3 py-1.5 rounded-lg transition-all duration-200 active:scale-[0.97] motion-reduce:transition-none whitespace-nowrap ${
               active
                 ? 'text-slate-950 font-semibold bg-slate-100/90'
-                : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'
+                : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/60'
             }`}
           >
             {item.label}
-            {active && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-3 -bottom-[1px] h-0.5 rounded-full bg-sky-600"
-              />
-            )}
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-3 -bottom-[1px] h-0.5 rounded-full bg-sky-600 transition-transform duration-200 origin-center motion-reduce:transition-none ${
+                active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 opacity-60'
+              }`}
+            />
           </Link>
         );
       })}

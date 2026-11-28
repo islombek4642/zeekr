@@ -71,6 +71,15 @@ describe('Homepage in-stock limit, Header active nav & Footer official icons', (
     );
     expect(mobileMenuSrc).toContain("href: '/'");
     expect(mobileMenuSrc).toContain('usePathname');
+    expect(mobileMenuSrc).toContain('aria-expanded');
+    expect(mobileMenuSrc).toContain('motion-reduce:transition-none');
+
+    const headerNavSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/layout/HeaderNav.tsx'),
+      'utf-8'
+    );
+    expect(headerNavSrc).toContain('active:scale-');
+    expect(headerNavSrc).toContain('group-hover:scale-x-100');
 
     const uzLocale = JSON.parse(
       fs.readFileSync(path.resolve(process.cwd(), 'src/locales/uz.json'), 'utf-8')
