@@ -1,13 +1,48 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Zap, ShieldCheck, Gauge, Play, Pause, Volume2, VolumeX, Award } from 'lucide-react';
+import { ArrowRight, Zap, Cpu, Gauge, Play, Pause, Volume2, VolumeX, Award } from 'lucide-react';
+import { KineticCounter } from '@/components/ui/MotionPrimitives';
 
 export function HeroSection() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const parallaxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      rafId = 0;
+      const node = parallaxRef.current;
+      if (!node) return;
+      const offset = Math.min(window.scrollY * 0.18, 96);
+      node.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.06)`;
+    };
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const togglePlay = () => {
     if (!videoRef.current) return;
@@ -28,8 +63,11 @@ export function HeroSection() {
 
   return (
     <section className="relative w-full overflow-hidden bg-slate-950 text-white py-20 lg:py-32">
-      {/* Background cinematic video loop with enhanced clarity and visibility */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-65">
+      {/* Background cinematic video loop with rAF scroll-parallax */}
+      <div
+        ref={parallaxRef}
+        className="absolute inset-0 overflow-hidden pointer-events-none opacity-65 will-change-transform motion-reduce:transform-none!"
+      >
         <video
           ref={videoRef}
           autoPlay
@@ -73,15 +111,20 @@ export function HeroSection() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* TEXT CONTENT - DIRECT, CLEAN, PROFESSIONAL (NO AI SLOP) */}
+          {/* TEXT CONTENT */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-400 text-xs font-bold tracking-wider uppercase">
+            <div
+              className="animate-zeekr-hero-reveal inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-400 text-xs font-bold tracking-wider uppercase"
+              style={{ animationDelay: '0ms' }}
+            >
               <Award className="w-3.5 h-3.5 text-sky-400" />
               Rasmiy dilerlik markazi
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08]">
+            <h1
+              className="animate-zeekr-hero-reveal text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08]"
+              style={{ animationDelay: '90ms' }}
+            >
               Zeekr Elektromobillari <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-slate-100 to-slate-300">
                 O&apos;zbekistonda.
@@ -93,7 +136,10 @@ export function HeroSection() {
             </p>
 
             {/* CTAS */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <div
+              className="animate-zeekr-hero-reveal flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2"
+              style={{ animationDelay: '180ms' }}
+            >
               <Link
                 href="/test-drive"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-white text-slate-950 hover:bg-slate-100 font-bold text-sm tracking-wide transition-all shadow-xl shadow-white/10 hover:scale-[1.02]"
@@ -112,28 +158,33 @@ export function HeroSection() {
             {/* KEY SPECS STRIP */}
             <div className="grid grid-cols-3 gap-6 pt-8 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
               <div>
-                <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+                <div className="flex items-center justify-center lg:justify-start gap-1.5 text-slate-400 text-xs mb-1">
                   <Gauge className="w-3.5 h-3.5 text-sky-400" />
                   0–100 km/s
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white">2.84 s</div>
+                <div className="text-2xl sm:text-3xl font-black text-white">
+                  <KineticCounter target={2.84} decimals={2} suffix=" s" />
+                </div>
               </div>
               <div>
-                <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+                <div className="flex items-center justify-center lg:justify-start gap-1.5 text-slate-400 text-xs mb-1">
                   <Zap className="w-3.5 h-3.5 text-sky-400" />
                   Zaxira masofasi
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white">870 km</div>
+                <div className="text-2xl sm:text-3xl font-black text-white">
+                  <KineticCounter target={870} decimals={0} suffix=" km" />
+                </div>
               </div>
               <div>
-                <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-                  Rasmiy kafolat
+                <div className="flex items-center justify-center lg:justify-start gap-1.5 text-slate-400 text-xs mb-1">
+                  <Cpu className="w-3.5 h-3.5 text-sky-400" />
+                  SEA Arxitektura
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white">8 yil</div>
+                <div className="text-2xl sm:text-3xl font-black text-white">
+                  <KineticCounter target={800} decimals={0} suffix=" V" />
+                </div>
               </div>
             </div>
-
           </div>
 
           {/* HERO CAR VISUAL */}
@@ -148,7 +199,6 @@ export function HeroSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-50" />
             </div>
           </div>
-
         </div>
       </div>
     </section>

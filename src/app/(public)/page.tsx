@@ -2,7 +2,8 @@ import { getSiteSettings } from '@/lib/settings';
 import { getCarModels, getInStockVehicles } from '@/lib/data-provider';
 import { getCurrentLocale } from '@/lib/i18n';
 import { HeroSection } from '@/components/home/HeroSection';
-import { ModelShowcase } from '@/components/home/ModelShowcase';
+import { KineticSpecTicker } from '@/components/home/KineticSpecTicker';
+import { FlagshipShowcase } from '@/components/home/FlagshipShowcase';
 import { InStockCarousel } from '@/components/home/InStockCarousel';
 import { TechnologySection } from '@/components/home/TechnologySection';
 import { ShowroomSection } from '@/components/home/ShowroomSection';
@@ -19,7 +20,8 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col w-full">
       <HeroSection />
-      <ModelShowcase models={models} rate={settings.usd_to_uzs_rate} />
+      <KineticSpecTicker />
+      <FlagshipShowcase models={models} rate={settings.usd_to_uzs_rate} />
       {inStockItems.length > 0 && (
         <InStockCarousel items={inStockItems} rate={settings.usd_to_uzs_rate} />
       )}
