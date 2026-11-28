@@ -223,14 +223,14 @@ export function SpotlightCard({
     };
   }, []);
 
-  const handlePointerEnter = () => {
-    if (!canSpotlight || !cardRef.current) return;
+  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || !canSpotlight || !cardRef.current) return;
     setIsHovered(true);
     cardRef.current.style.setProperty('--spotlight-opacity', '1');
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!canSpotlight || !cardRef.current) return;
+    if (e.pointerType === 'touch' || !canSpotlight || !cardRef.current) return;
     const node = cardRef.current;
     const clientX = e.clientX;
     const clientY = e.clientY;
@@ -280,7 +280,8 @@ export function SpotlightCard({
           isHovered && canSpotlight
             ? 'perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))'
             : undefined,
-        transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+        transition:
+          'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease, border-color 300ms ease, background-color 300ms ease',
       }}
     >
       <div
