@@ -400,7 +400,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             type="button"
             onClick={handleSeedDatabase}
             disabled={isSeeding}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 whitespace-nowrap"
+            className="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white font-semibold text-xs rounded-xl transition-all shadow-sm flex items-center gap-2 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSeeding ? 'animate-spin' : ''}`} />
             <span>{isSeeding ? "To'ldirilmoqda..." : "Bazani to'ldirish (Prisma Seed)"}</span>
@@ -413,7 +413,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="px-8 py-3.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2"
+          className="w-full sm:w-auto justify-center px-8 py-3.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center gap-2"
         >
           <Save className="w-4 h-4" />
           <span>{isLoading ? 'Saqlanmoqda...' : 'Barcha sozlamalarni saqlash'}</span>

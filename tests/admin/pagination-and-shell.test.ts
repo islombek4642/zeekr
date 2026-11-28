@@ -35,9 +35,9 @@ describe('Admin Pagination & Collapsible Sticky Shell', () => {
     expect(empty.totalPages).toBe(1);
   });
 
-  it('AdminLayout and AdminSidebar keep header & sidebar sticky with collapse/expand toggle', () => {
-    const layoutSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'src/app/admin/layout.tsx'),
+  it('AdminLayout, AdminShell and AdminSidebar keep header & sidebar sticky with collapse/expand toggle', () => {
+    const shellSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/admin/AdminShell.tsx'),
       'utf-8'
     );
     const sidebarSrc = fs.readFileSync(
@@ -45,8 +45,8 @@ describe('Admin Pagination & Collapsible Sticky Shell', () => {
       'utf-8'
     );
 
-    expect(layoutSrc).toContain('sticky top-0');
-    expect(layoutSrc).toContain('overflow-y-auto');
+    expect(shellSrc).toContain('sticky top-0');
+    expect(shellSrc).toContain('overflow-y-auto');
     expect(sidebarSrc).toContain('sticky top-0');
     expect(sidebarSrc).toContain('isCollapsed');
     expect(sidebarSrc).toContain('w-20');

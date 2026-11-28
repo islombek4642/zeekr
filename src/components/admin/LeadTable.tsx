@@ -176,7 +176,7 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
         </div>
 
         {/* SEARCH INPUT */}
-        <div className="relative min-w-[240px]">
+        <div className="relative w-full md:w-64">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -199,8 +199,103 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
             Tanlangan filtrlarga mos arizalar mavjud emas.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+            {/* MOBILE CARD LIST */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {paginated.items.map((lead) => {
+                const rawPhone = lead.phone.replace(/\D/g, '');
+                const cleanPhone = rawPhone.startsWith('998') ? rawPhone : `998${rawPhone}`;
+                const tgLink = `https://t.me/+${cleanPhone}`;
+                const vehicleDisplay =
+                  lead.inventoryItem
+                    ? `${lead.inventoryItem.trim.model.name} (${lead.inventoryItem.exteriorColor})`
+                    : lead.model
+                    ? lead.model.name
+                    : 'Umumiy';
+
+                return (
+                  <div key={lead.id} className="p-4 space-y-3 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 text-sm truncate">
+                          {lead.fullName}
+                        </div>
+                        <div className="flex items-center gap-2 mt-1">
+                          <a
+                            href={`tel:${lead.phone}`}
+                            className="font-mono text-slate-600 hover:text-emerald-600 flex items-center gap-1"
+                          >
+                            <Phone className="w-3 h-3 text-slate-400" />
+                            {formatPhoneNumber(lead.phone)}
+                          </a>
+                          <a
+                            href={tgLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-400 hover:text-sky-500 p-0.5"
+                            title="Telegram orqali yozish"
+                          >
+                            <Send className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                      <LeadStatusBadge status={lead.status} />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                      <span className="font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                        {getLeadTypeLabel(lead.type)}
+                      </span>
+                      <span className="font-semibold text-slate-900">{vehicleDisplay}</span>
+                      {lead.preferredDate && (
+                        <span className="text-slate-500 flex items-center gap-1">
+                          <Calendar className="w-3 h-3 text-slate-400" />
+                          {new Date(lead.preferredDate).toLocaleDateString('uz-UZ')}
+                          {lead.preferredTime ? ` (${lead.preferredTime})` : ''}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <select
+                        value={lead.status}
+                        disabled={updatingLeadId === lead.id}
+                        onChange={(e) => handleStatusChange(lead.id, e.target.value)}
+                        className="text-[11px] font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none"
+                      >
+                        <option value="NEW">Yangi</option>
+                        <option value="CONTACTED">Bog’lanildi</option>
+                        <option value="SCHEDULED">Belgilandi</option>
+                        <option value="DEAL_WON">Shartnoma qilindi</option>
+                        <option value="CANCELLED">Bekor qilindi</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveNoteModalLeadId(lead.id);
+                          setNewNote('');
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg"
+                      >
+                        <MessageSquare className="w-3 h-3" />
+                        <span>Izoh qo&apos;shish</span>
+                      </button>
+                    </div>
+
+                    {lead.managerNotes && (
+                      <p className="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100 whitespace-pre-wrap font-mono leading-relaxed line-clamp-2">
+                        {lead.managerNotes}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* DESKTOP TABLE */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
                 <tr>
                   <th className="px-5 py-3">Mijoz / Aloqa</th>
@@ -343,7 +438,8 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
         <Pagination
           currentPage={paginated.currentPage}

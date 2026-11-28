@@ -124,7 +124,7 @@ export function AdminCarsList({ initialModels }: AdminCarsListProps) {
                 </div>
 
                 {/* TRIMS & COLORS BADGES */}
-                <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
                   <span>
                     Komplektatsiyalar: <strong className="text-slate-800">{model.trims.length} ta</strong>
                   </span>
@@ -139,7 +139,7 @@ export function AdminCarsList({ initialModels }: AdminCarsListProps) {
             </div>
 
             {/* ACTION FOOTER */}
-            <div className="p-5 pt-3 border-t border-slate-100 mt-2 flex items-center justify-between">
+            <div className="p-5 pt-3 border-t border-slate-100 mt-2 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-4">
                 <Link
                   href={`/models/${model.slug}`}

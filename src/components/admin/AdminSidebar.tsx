@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
+  X,
 } from 'lucide-react';
 import { logoutAdminAction } from '@/app/actions/authActions';
 
@@ -27,20 +28,32 @@ const NAV_ITEMS = [
 
 const SIDEBAR_STORAGE_KEY = 'zeekr_admin_sidebar_collapsed';
 
-export function AdminSidebar() {
+interface AdminSidebarProps {
+  mobile?: boolean;
+  onNavigate?: () => void;
+}
+
+export function AdminSidebar({ mobile = false, onNavigate }: AdminSidebarProps) {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
+    if (mobile) return;
     try {
       const saved = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
       if (saved === 'true') setIsCollapsed(true);
     } catch {
       // Ignore storage errors
     }
-  }, []);
+  }, [mobile]);
+
+  const collapsed = mobile ? false : isCollapsed;
 
   const toggleSidebar = () => {
+    if (mobile) {
+      onNavigate?.();
+      return;
+    }
     setIsCollapsed((prev) => {
       const next = !prev;
       try {
@@ -55,18 +68,18 @@ export function AdminSidebar() {
   return (
     <aside
       className={`${
-        isCollapsed ? 'w-20' : 'w-64'
+        mobile ? 'w-72 max-w-[85vw]' : collapsed ? 'w-20' : 'w-64'
       } sticky top-0 h-screen bg-slate-950 text-slate-300 flex flex-col justify-between border-r border-slate-900 shrink-0 transition-[width] duration-200 ease-out overflow-y-auto`}
     >
       <div>
-        {/* BRAND + COLLAPSE TOGGLE */}
+        {/* BRAND + COLLAPSE / CLOSE TOGGLE */}
         <div
           className={`h-16 border-b border-slate-900 flex items-center ${
-            isCollapsed ? 'justify-center px-2' : 'justify-between px-5'
+            collapsed ? 'justify-center px-2' : 'justify-between px-5'
           }`}
         >
-          {!isCollapsed && (
-            <Link href="/admin" className="block min-w-0">
+          {!collapsed && (
+            <Link href="/admin" onClick={onNavigate} className="block min-w-0">
               <span className="text-lg font-black tracking-widest text-white uppercase block truncate">
                 ZEEKR
               </span>
@@ -79,12 +92,26 @@ export function AdminSidebar() {
           <button
             type="button"
             onClick={toggleSidebar}
-            aria-expanded={!isCollapsed}
-            aria-label={isCollapsed ? 'Menyuni kengaytirish' : 'Menyuni yig‘ish'}
-            title={isCollapsed ? 'Menyuni kengaytirish' : 'Menyuni yig‘ish'}
+            aria-expanded={mobile ? true : !collapsed}
+            aria-label={
+              mobile
+                ? 'Menyuni yopish'
+                : collapsed
+                ? 'Menyuni kengaytirish'
+                : 'Menyuni yig‘ish'
+            }
+            title={
+              mobile
+                ? 'Yopish'
+                : collapsed
+                ? 'Menyuni kengaytirish'
+                : 'Menyuni yig‘ish'
+            }
             className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition-colors shrink-0"
           >
-            {isCollapsed ? (
+            {mobile ? (
+              <X className="w-4 h-4" />
+            ) : collapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
             ) : (
               <PanelLeftClose className="w-4 h-4" />
@@ -93,8 +120,8 @@ export function AdminSidebar() {
         </div>
 
         {/* NAVIGATION LINKS */}
-        <nav className={`p-3 space-y-1.5 ${isCollapsed ? 'px-2.5' : 'p-4'}`}>
-          {!isCollapsed && (
+        <nav className={`p-3 space-y-1.5 ${collapsed ? 'px-2.5' : 'p-4'}`}>
+          {!collapsed && (
             <div className="text-[10px] uppercase font-bold text-slate-500 px-3 mb-2">
               Asosiy Bo&apos;limlar
             </div>
@@ -110,10 +137,11 @@ export function AdminSidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                title={isCollapsed ? item.label : undefined}
+                onClick={onNavigate}
+                title={collapsed ? item.label : undefined}
                 aria-label={item.label}
                 className={`flex items-center ${
-                  isCollapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+                  collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
                 } rounded-xl text-xs font-semibold transition-all ${
                   isActive
                     ? 'bg-white text-slate-950 shadow-sm'
@@ -125,7 +153,7 @@ export function AdminSidebar() {
                     isActive ? 'text-slate-950' : 'text-slate-400'
                   }`}
                 />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
+                {!collapsed && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
@@ -133,21 +161,22 @@ export function AdminSidebar() {
       </div>
 
       {/* FOOTER ACTIONS */}
-      <div className={`border-t border-slate-900 space-y-2 ${isCollapsed ? 'p-2.5' : 'p-4'}`}>
+      <div className={`border-t border-slate-900 space-y-2 ${collapsed ? 'p-2.5' : 'p-4'}`}>
         <Link
           href="/"
           target="_blank"
-          title={isCollapsed ? "Saytni ko'rish" : undefined}
+          onClick={onNavigate}
+          title={collapsed ? "Saytni ko'rish" : undefined}
           aria-label="Saytni ko'rish"
           className={`flex items-center ${
-            isCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2'
+            collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2'
           } rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-900 transition-colors`}
         >
           <span className="flex items-center gap-2">
             <ExternalLink className="w-4 h-4 shrink-0" />
-            {!isCollapsed && <span>Saytni ko&apos;rish</span>}
+            {!collapsed && <span>Saytni ko&apos;rish</span>}
           </span>
-          {!isCollapsed && (
+          {!collapsed && (
             <span className="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-slate-500 font-mono">
               /
             </span>
@@ -157,14 +186,14 @@ export function AdminSidebar() {
         <form action={logoutAdminAction}>
           <button
             type="submit"
-            title={isCollapsed ? 'Chiqish' : undefined}
+            title={collapsed ? 'Chiqish' : undefined}
             aria-label="Chiqish"
             className={`w-full flex items-center ${
-              isCollapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3.5 py-2.5'
+              collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3.5 py-2.5'
             } rounded-xl text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors`}
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            {!isCollapsed && <span>Chiqish</span>}
+            {!collapsed && <span>Chiqish</span>}
           </button>
         </form>
       </div>

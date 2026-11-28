@@ -94,8 +94,8 @@ export default async function AdminDashboardPage() {
             Dilerlik markazining joriy ko&apos;rsatkichlari va so&apos;nggi arizalar
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono">
             <span className="text-slate-400">USD kursi: </span>
             <span className="font-bold text-slate-900">
               {settings.usd_to_uzs_rate.toLocaleString()} so&apos;m
@@ -164,8 +164,52 @@ export default async function AdminDashboardPage() {
             Hozircha arizalar mavjud emas.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+            {/* MOBILE CARD LIST */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {recentLeads.map((lead) => {
+                const isNew = lead.status === 'NEW';
+                return (
+                  <div key={lead.id} className="p-4 space-y-2 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-slate-900 text-sm">{lead.fullName}</div>
+                        <a href={`tel:${lead.phone}`} className="font-mono text-slate-600 hover:underline">
+                          {formatPhoneNumber(lead.phone)}
+                        </a>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                          isNew ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                        }`}
+                      >
+                        {isNew ? 'Yangi' : lead.status}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                      <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                        {getLeadTypeLabel(lead.type)}
+                      </span>
+                      <span className="font-medium text-slate-800">
+                        {lead.model?.name || lead.inventoryItem?.trim.name || 'Umumiy'}
+                      </span>
+                      <span className="text-slate-400">
+                        {new Date(lead.createdAt).toLocaleDateString('uz-UZ', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* DESKTOP TABLE */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
                 <tr>
                   <th className="px-5 py-3">Mijoz</th>
@@ -221,7 +265,8 @@ export default async function AdminDashboardPage() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
