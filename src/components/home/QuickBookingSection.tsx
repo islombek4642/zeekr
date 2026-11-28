@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Send, CheckCircle2, Phone, User, Car } from 'lucide-react';
+import { RevealOnScroll } from '@/components/ui/MotionPrimitives';
 
 interface QuickBookingProps {
   models: Array<{ id: string; name: string }>;
@@ -52,8 +53,8 @@ export function QuickBookingSection({ models }: QuickBookingProps) {
   return (
     <section className="py-20 bg-slate-100 border-t border-slate-200">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-xl text-center space-y-6">
+        <RevealOnScroll>
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-xl text-center space-y-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold uppercase tracking-wider">
             Tezkor Yozilish
           </div>
@@ -148,7 +149,8 @@ export function QuickBookingSection({ models }: QuickBookingProps) {
             </form>
           )}
 
-        </div>
+          </div>
+        </RevealOnScroll>
 
       </div>
     </section>

@@ -67,7 +67,7 @@ export default async function ModelsPage() {
       </section>
 
       {/* INTERACTIVE MODELS CATALOG */}
-      <ModelShowcase models={models} rate={settings.usd_to_uzs_rate} />
+      <ModelShowcase models={models} rate={settings.usd_to_uzs_rate} hideHeader />
     </main>
   );
 }

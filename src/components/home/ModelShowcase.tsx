@@ -33,6 +33,7 @@ interface ModelItem {
 interface ModelShowcaseProps {
   models: ModelItem[];
   rate: number;
+  hideHeader?: boolean;
 }
 
 // Category mapping helper
@@ -48,7 +49,7 @@ function getModelDrive(slug: string): 'awd' | 'rwd' {
   return 'awd';
 }
 
-export function ModelShowcase({ models, rate }: ModelShowcaseProps) {
+export function ModelShowcase({ models, rate, hideHeader = false }: ModelShowcaseProps) {
   const [activeCategory, setActiveCategory] = useState<'all' | 'suv' | 'shooting-brake' | 'sedan' | 'mpv'>('all');
   const [activeDrive, setActiveDrive] = useState<'all' | 'awd' | 'rwd'>('all');
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
@@ -95,22 +96,27 @@ export function ModelShowcase({ models, rate }: ModelShowcaseProps) {
   }, [models, compareSlugs]);
 
   return (
-    <section id="models" className="py-24 bg-slate-50 border-b border-slate-200 relative">
+    <section
+      id="models"
+      className={`${hideHeader ? 'pt-12 pb-24' : 'py-24'} bg-slate-50 border-b border-slate-200 relative`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* SECTION HEADER */}
-        <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs uppercase font-bold tracking-widest">
-            <Sparkles className="w-3.5 h-3.5 text-sky-500" />
-            Rasmiy Modellar Qatori
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs uppercase font-bold tracking-widest">
+              <Sparkles className="w-3.5 h-3.5 text-sky-500" />
+              Rasmiy Modellar Qatori
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              O&apos;zingizga Mos Zeekr Modelini Tanlang
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600">
+              Barcha modellar studio xolis dizaynida, rasmiy O&apos;zbekiston dilerlik kafolati va to&apos;liq servis ko&apos;magi bilan taqdim etiladi.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            O&apos;zingizga Mos Zeekr Modelini Tanlang
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600">
-            Barcha modellar studio xolis dizaynida, rasmiy O&apos;zbekiston dilerlik kafolati va to&apos;liq servis ko&apos;magi bilan taqdim etiladi.
-          </p>
-        </div>
+        )}
 
         {/* INTERACTIVE FILTERS BAR */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-200/80">
