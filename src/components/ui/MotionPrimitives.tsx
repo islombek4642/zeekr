@@ -68,7 +68,7 @@ export function RevealOnScroll({
     <div
       ref={ref}
       className={[
-        'motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:!transition-none',
+        'motion-reduce:opacity-100! motion-reduce:transform-none! motion-reduce:transition-none!',
         className,
       ]
         .filter(Boolean)
@@ -192,11 +192,12 @@ export function SpotlightCard({
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number>(0);
-  const isInteractiveRef = useRef(false);
+  const [canSpotlight, setCanSpotlight] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      isInteractiveRef.current = false;
+      setCanSpotlight(false);
       return;
     }
 
@@ -204,7 +205,11 @@ export function SpotlightCard({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const syncInteractive = () => {
-      isInteractiveRef.current = finePointer.matches && !reducedMotion.matches;
+      const enabled = finePointer.matches && !reducedMotion.matches;
+      setCanSpotlight(enabled);
+      if (!enabled) {
+        setIsHovered(false);
+      }
     };
 
     syncInteractive();
@@ -219,12 +224,13 @@ export function SpotlightCard({
   }, []);
 
   const handlePointerEnter = () => {
-    if (!isInteractiveRef.current || !cardRef.current) return;
+    if (!canSpotlight || !cardRef.current) return;
+    setIsHovered(true);
     cardRef.current.style.setProperty('--spotlight-opacity', '1');
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isInteractiveRef.current || !cardRef.current) return;
+    if (!canSpotlight || !cardRef.current) return;
     const node = cardRef.current;
     const clientX = e.clientX;
     const clientY = e.clientY;
@@ -249,6 +255,7 @@ export function SpotlightCard({
 
   const handlePointerLeave = () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    setIsHovered(false);
     const node = cardRef.current;
     if (!node) return;
     node.style.setProperty('--spotlight-opacity', '0');
@@ -263,14 +270,16 @@ export function SpotlightCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={[
-        'relative overflow-hidden motion-reduce:!transform-none motion-reduce:!transition-none',
+        'relative overflow-hidden motion-reduce:transform-none! motion-reduce:transition-none!',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
       style={{
         transform:
-          'perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))',
+          isHovered && canSpotlight
+            ? 'perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))'
+            : undefined,
         transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >

@@ -57,6 +57,18 @@ describe('MotionPrimitives', () => {
     );
     expect(spotlightHtml).toContain('Card Body');
     expect(spotlightHtml).toContain('custom-spotlight');
+    expect(spotlightHtml).not.toContain('perspective(1000px)');
+  });
+
+  it('uses Tailwind v4 motion-reduce important suffix syntax and avoids v3 prefix syntax', () => {
+    const motionPath = path.resolve(
+      process.cwd(),
+      'src/components/ui/MotionPrimitives.tsx'
+    );
+    const source = fs.readFileSync(motionPath, 'utf-8');
+
+    expect(source).toContain('motion-reduce:opacity-100!');
+    expect(source).not.toContain('motion-reduce:!');
   });
 });
 

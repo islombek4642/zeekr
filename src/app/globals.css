@@ -77,6 +77,7 @@ body {
 
 .zeekr-border-beam {
   position: relative;
+  overflow: hidden;
 }
 
 .zeekr-border-beam::after {
@@ -89,10 +90,10 @@ body {
   background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), transparent);
   pointer-events: none;
   opacity: 0;
-  will-change: transform, opacity;
 }
 
 .zeekr-border-beam:hover::after {
+  will-change: transform, opacity;
   animation: zeekr-border-beam 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
