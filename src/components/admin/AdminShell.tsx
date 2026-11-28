@@ -21,7 +21,7 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
 
       {/* MOBILE DRAWER OVERLAY (SMOOTH SLIDE + BACKDROP FADE) */}
       <div
-        aria-hidden={!isMobileMenuOpen}
+        inert={!isMobileMenuOpen}
         className={`fixed inset-0 z-50 md:hidden flex transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           isMobileMenuOpen
             ? 'opacity-100 pointer-events-auto'

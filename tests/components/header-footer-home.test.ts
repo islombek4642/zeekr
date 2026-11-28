@@ -72,6 +72,8 @@ describe('Homepage in-stock limit, Header active nav & Footer official icons', (
     expect(mobileMenuSrc).toContain("href: '/'");
     expect(mobileMenuSrc).toContain('usePathname');
     expect(mobileMenuSrc).toContain('aria-expanded');
+    expect(mobileMenuSrc).toContain('inert={!isOpen}');
+    expect(mobileMenuSrc).not.toContain('aria-hidden={!isOpen}');
     expect(mobileMenuSrc).toContain('motion-reduce:transition-none');
 
     const headerNavSrc = fs.readFileSync(
