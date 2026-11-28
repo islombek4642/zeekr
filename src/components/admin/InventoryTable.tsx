@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { formatCurrencyUSD, formatCurrencyUZS } from '@/lib/utils';
 import { updateInventoryStatusAction, deleteInventoryItemAction } from '@/app/actions/adminCarActions';
+import { Pagination } from './Pagination';
+import { paginateItems, ADMIN_PAGE_SIZE } from '@/lib/pagination';
 import { Package, Trash2, ShieldCheck, Car } from 'lucide-react';
 
 interface InventoryItemType {
@@ -32,6 +34,9 @@ interface InventoryTableProps {
 export function InventoryTable({ initialItems, usdRate }: InventoryTableProps) {
   const [items, setItems] = useState<InventoryItemType[]>(initialItems);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  const paginated = paginateItems(items, currentPage, ADMIN_PAGE_SIZE);
 
   const handleStatusChange = async (itemId: string, newStatus: string) => {
     setUpdatingId(itemId);
@@ -77,7 +82,7 @@ export function InventoryTable({ initialItems, usdRate }: InventoryTableProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.map((item) => {
+              {paginated.items.map((item) => {
                 const img = item.images?.[0] || item.trim.model.mainImage;
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
@@ -166,6 +171,14 @@ export function InventoryTable({ initialItems, usdRate }: InventoryTableProps) {
           </table>
         </div>
       )}
+      <Pagination
+        currentPage={paginated.currentPage}
+        totalPages={paginated.totalPages}
+        totalItems={paginated.totalItems}
+        startIndex={paginated.startIndex}
+        endIndex={paginated.endIndex}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }

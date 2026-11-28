@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { LeadStatusBadge } from './LeadStatusBadge';
+import { Pagination } from './Pagination';
+import { paginateItems, ADMIN_PAGE_SIZE } from '@/lib/pagination';
 import { updateLeadStatusAction } from '@/app/actions/adminLeadActions';
 import { formatPhoneNumber } from '@/lib/utils';
 import { getLeadTypeLabel } from '@/lib/lead-workflow';
@@ -55,6 +57,7 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
   const [newNote, setNewNote] = useState<string>('');
   const [updatingLeadId, setUpdatingLeadId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const statusOptions = [
     { label: 'Barchasi', value: 'ALL' },
@@ -82,6 +85,8 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
     }
     return true;
   });
+
+  const paginated = paginateItems(filteredLeads, currentPage, ADMIN_PAGE_SIZE);
 
   const handleStatusChange = async (leadId: string, nextStatus: string) => {
     setErrorMsg('');
@@ -150,7 +155,10 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
           {statusOptions.map((opt) => (
             <button
               key={opt.value}
-              onClick={() => setFilterStatus(opt.value)}
+              onClick={() => {
+                setFilterStatus(opt.value);
+                setCurrentPage(1);
+              }}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 filterStatus === opt.value
                   ? 'bg-slate-900 text-white shadow-sm'
@@ -173,7 +181,10 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Mijoz ismi yoki telefoni..."
             className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 bg-slate-50/50"
           />
@@ -201,7 +212,7 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredLeads.map((lead) => {
+                {paginated.items.map((lead) => {
                   const rawPhone = lead.phone.replace(/\D/g, '');
                   const cleanPhone = rawPhone.startsWith('998') ? rawPhone : `998${rawPhone}`;
                   const tgLink = `https://t.me/+${cleanPhone}`;
@@ -334,6 +345,14 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
             </table>
           </div>
         )}
+        <Pagination
+          currentPage={paginated.currentPage}
+          totalPages={paginated.totalPages}
+          totalItems={paginated.totalItems}
+          startIndex={paginated.startIndex}
+          endIndex={paginated.endIndex}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       {/* ADD NOTE MODAL */}

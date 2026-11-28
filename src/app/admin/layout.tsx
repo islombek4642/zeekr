@@ -13,10 +13,10 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen flex bg-slate-100 text-slate-900 font-sans">
+    <div className="h-screen overflow-hidden flex bg-slate-100 text-slate-900 font-sans">
       <AdminSidebar />
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <header className="h-16 sticky top-0 z-30 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between shrink-0">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
             Zeekr Uzbekistan CRM Portal
           </div>
