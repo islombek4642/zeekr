@@ -13,7 +13,6 @@ import {
   LogOut,
   ShieldCheck,
   PanelLeftClose,
-  PanelLeftOpen,
   X,
 } from 'lucide-react';
 import { logoutAdminAction } from '@/app/actions/authActions';
@@ -69,25 +68,29 @@ export function AdminSidebar({ mobile = false, onNavigate }: AdminSidebarProps) 
     <aside
       className={`${
         mobile ? 'w-72 max-w-[85vw]' : collapsed ? 'w-20' : 'w-64'
-      } sticky top-0 h-screen bg-slate-950 text-slate-300 flex flex-col justify-between border-r border-slate-900 shrink-0 transition-[width] duration-200 ease-out overflow-y-auto`}
+      } sticky top-0 h-screen bg-slate-950 text-slate-300 flex flex-col justify-between border-r border-slate-900 shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none overflow-y-auto overflow-x-hidden`}
     >
       <div>
         {/* BRAND + COLLAPSE / CLOSE TOGGLE */}
         <div
-          className={`h-16 border-b border-slate-900 flex items-center ${
+          className={`h-16 border-b border-slate-900 flex items-center transition-all duration-300 ${
             collapsed ? 'justify-center px-2' : 'justify-between px-5'
           }`}
         >
-          {!collapsed && (
-            <Link href="/admin" onClick={onNavigate} className="block min-w-0">
-              <span className="text-lg font-black tracking-widest text-white uppercase block truncate">
+          <div
+            className={`overflow-hidden transition-all duration-200 ease-out motion-reduce:transition-none ${
+              collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
+            }`}
+          >
+            <Link href="/admin" onClick={onNavigate} className="block whitespace-nowrap">
+              <span className="text-lg font-black tracking-widest text-white uppercase block">
                 ZEEKR
               </span>
               <span className="text-[10px] font-mono tracking-wider text-emerald-400 uppercase font-semibold flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 shrink-0" /> Management CRM
               </span>
             </Link>
-          )}
+          </div>
 
           <button
             type="button"
@@ -107,25 +110,29 @@ export function AdminSidebar({ mobile = false, onNavigate }: AdminSidebarProps) 
                 ? 'Menyuni kengaytirish'
                 : 'Menyuni yig‘ish'
             }
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition-colors shrink-0"
+            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 active:scale-90 transition-all duration-200 motion-reduce:transition-none shrink-0"
           >
             {mobile ? (
               <X className="w-4 h-4" />
-            ) : collapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
             ) : (
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose
+                className={`w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  collapsed ? 'rotate-180' : 'rotate-0'
+                }`}
+              />
             )}
           </button>
         </div>
 
         {/* NAVIGATION LINKS */}
         <nav className={`p-3 space-y-1.5 ${collapsed ? 'px-2.5' : 'p-4'}`}>
-          {!collapsed && (
-            <div className="text-[10px] uppercase font-bold text-slate-500 px-3 mb-2">
-              Asosiy Bo&apos;limlar
-            </div>
-          )}
+          <div
+            className={`text-[10px] uppercase font-bold text-slate-500 px-3 overflow-hidden whitespace-nowrap transition-all duration-200 ${
+              collapsed ? 'h-0 opacity-0 mb-0' : 'h-4 opacity-100 mb-2'
+            }`}
+          >
+            Asosiy Bo&apos;limlar
+          </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -142,18 +149,24 @@ export function AdminSidebar({ mobile = false, onNavigate }: AdminSidebarProps) 
                 aria-label={item.label}
                 className={`flex items-center ${
                   collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
-                } rounded-xl text-xs font-semibold transition-all ${
+                } rounded-xl text-xs font-semibold transition-all duration-200 active:scale-[0.97] motion-reduce:transition-none ${
                   isActive
                     ? 'bg-white text-slate-950 shadow-sm'
                     : 'text-slate-400 hover:text-white hover:bg-slate-900'
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
                     isActive ? 'text-slate-950' : 'text-slate-400'
                   }`}
                 />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                <span
+                  className={`whitespace-nowrap overflow-hidden transition-all duration-200 ${
+                    collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
+                  }`}
+                >
+                  {item.label}
+                </span>
               </Link>
             );
           })}
@@ -170,11 +183,17 @@ export function AdminSidebar({ mobile = false, onNavigate }: AdminSidebarProps) 
           aria-label="Saytni ko'rish"
           className={`flex items-center ${
             collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2'
-          } rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-900 transition-colors`}
+          } rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-900 active:scale-[0.97] transition-all duration-200 motion-reduce:transition-none`}
         >
           <span className="flex items-center gap-2">
             <ExternalLink className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Saytni ko&apos;rish</span>}
+            <span
+              className={`whitespace-nowrap overflow-hidden transition-all duration-200 ${
+                collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
+              }`}
+            >
+              Saytni ko&apos;rish
+            </span>
           </span>
           {!collapsed && (
             <span className="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-slate-500 font-mono">
@@ -190,10 +209,16 @@ export function AdminSidebar({ mobile = false, onNavigate }: AdminSidebarProps) 
             aria-label="Chiqish"
             className={`w-full flex items-center ${
               collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3.5 py-2.5'
-            } rounded-xl text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors`}
+            } rounded-xl text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 active:scale-[0.97] transition-all duration-200 motion-reduce:transition-none`}
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Chiqish</span>}
+            <span
+              className={`whitespace-nowrap overflow-hidden transition-all duration-200 ${
+                collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
+              }`}
+            >
+              Chiqish
+            </span>
           </button>
         </form>
       </div>

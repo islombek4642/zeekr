@@ -19,22 +19,31 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
         <AdminSidebar />
       </div>
 
-      {/* MOBILE DRAWER OVERLAY */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
-            aria-hidden="true"
-            onClick={() => setIsMobileMenuOpen(false)}
+      {/* MOBILE DRAWER OVERLAY (SMOOTH SLIDE + BACKDROP FADE) */}
+      <div
+        aria-hidden={!isMobileMenuOpen}
+        className={`fixed inset-0 z-50 md:hidden flex transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isMobileMenuOpen
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <div
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+          aria-hidden="true"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+        <div
+          className={`relative z-10 flex h-full transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <AdminSidebar
+            mobile
+            onNavigate={() => setIsMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex h-full">
-            <AdminSidebar
-              mobile
-              onNavigate={() => setIsMobileMenuOpen(false)}
-            />
-          </div>
         </div>
-      )}
+      </div>
 
       {/* MAIN COLUMN */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
@@ -44,7 +53,8 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Menyuni ochish"
-              className="md:hidden p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors shrink-0"
+              aria-expanded={isMobileMenuOpen}
+              className="md:hidden p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100 active:scale-95 transition-all duration-150 motion-reduce:transition-none shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -68,4 +78,3 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
     </div>
   );
 }
-

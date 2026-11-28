@@ -19,6 +19,9 @@ describe('Admin Panel Mobile Responsiveness', () => {
     expect(shellSrc).toContain('md:hidden');
     expect(shellSrc).toContain('hidden md:flex');
     expect(shellSrc).toContain('fixed inset-0 z-50');
+    expect(shellSrc).toContain('translate-x-0');
+    expect(shellSrc).toContain('-translate-x-full');
+    expect(shellSrc).toContain('motion-reduce:transition-none');
   });
 
   it('Admin dashboard, LeadTable, and InventoryTable provide mobile card layouts alongside desktop tables', () => {
