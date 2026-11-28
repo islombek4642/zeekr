@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Phone, Calendar } from 'lucide-react';
+import { HeaderNav } from './HeaderNav';
 import { MobileMenu } from './MobileMenu';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { getSiteSettings } from '@/lib/settings';
@@ -28,23 +29,7 @@ export async function Header() {
         </Link>
 
         {/* DESKTOP NAV */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-700">
-          <Link href="/models" className="hover:text-slate-950 transition-colors">
-            {t.nav.models}
-          </Link>
-          <Link href="/inventory" className="hover:text-slate-950 transition-colors">
-            {t.nav.inventory}
-          </Link>
-          <Link href="/test-drive" className="hover:text-slate-950 transition-colors">
-            {t.nav.testDrive}
-          </Link>
-          <Link href="/service" className="hover:text-slate-950 transition-colors">
-            {t.nav.service}
-          </Link>
-          <Link href="/contacts" className="hover:text-slate-950 transition-colors">
-            {t.nav.contacts}
-          </Link>
-        </nav>
+        <HeaderNav labels={t.nav} />
 
         {/* ACTIONS & LANGUAGE SWITCHER */}
         <div className="hidden md:flex items-center gap-3">
@@ -72,7 +57,7 @@ export async function Header() {
         {/* MOBILE MENU TOGGLE & LANG */}
         <div className="flex md:hidden items-center gap-2">
           <LanguageSwitcher currentLocale={locale} />
-          <MobileMenu primaryPhone={settings.primary_phone} />
+          <MobileMenu primaryPhone={settings.primary_phone} navLabels={t.nav} testDriveLabel={t.common.testDrive} />
         </div>
       </div>
     </header>

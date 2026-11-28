@@ -13,7 +13,7 @@ export default async function HomePage() {
   const [settings, models, inStockItems, locale] = await Promise.all([
     getSiteSettings(),
     getCarModels(),
-    getInStockVehicles(6),
+    getInStockVehicles(3),
     getCurrentLocale(),
   ]);
 

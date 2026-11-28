@@ -106,19 +106,20 @@ describe('Dedicated /models catalog page', () => {
 
 describe('Navigation migration from #models to /models', () => {
   const targetFiles = [
-    'src/components/layout/Header.tsx',
-    'src/components/layout/MobileMenu.tsx',
-    'src/components/home/HeroSection.tsx',
-    'src/app/(public)/models/[slug]/page.tsx',
+    { relativePath: 'src/components/layout/Header.tsx', token: 'HeaderNav' },
+    { relativePath: 'src/components/layout/HeaderNav.tsx', token: "href: '/models'" },
+    { relativePath: 'src/components/layout/MobileMenu.tsx', token: "href: '/models'" },
+    { relativePath: 'src/components/home/HeroSection.tsx', token: 'href="/models"' },
+    { relativePath: 'src/app/(public)/models/[slug]/page.tsx', token: 'href="/models"' },
   ];
 
   it.each(targetFiles)(
-    '%s links to "/models" and contains zero "#models" or "/#models" links',
-    (relativePath) => {
+    '$relativePath links to "/models" and contains zero "#models" or "/#models" links',
+    ({ relativePath, token }) => {
       const filePath = path.resolve(process.cwd(), relativePath);
       const source = fs.readFileSync(filePath, 'utf-8');
 
-      expect(source).toContain('href="/models"');
+      expect(source).toContain(token);
       expect(source).not.toMatch(/href=["']\/?#models["']/);
       expect(source).not.toContain('"#models"');
       expect(source).not.toContain("'#models'");
