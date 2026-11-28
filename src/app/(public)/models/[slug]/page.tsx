@@ -57,7 +57,7 @@ export default async function ModelDetailPage({ params }: ModelPageProps) {
         {/* BREADCRUMB & BACK */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <Link
-            href="/#models"
+            href="/models"
             className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />

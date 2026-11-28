@@ -29,7 +29,7 @@ export async function Header() {
 
         {/* DESKTOP NAV */}
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-700">
-          <Link href="/#models" className="hover:text-slate-950 transition-colors">
+          <Link href="/models" className="hover:text-slate-950 transition-colors">
             {t.nav.models}
           </Link>
           <Link href="/inventory" className="hover:text-slate-950 transition-colors">

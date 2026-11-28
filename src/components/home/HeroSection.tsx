@@ -102,7 +102,7 @@ export function HeroSection() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="#models"
+                href="/models"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white hover:bg-slate-800 font-semibold text-sm transition-all backdrop-blur-md"
               >
                 Modellar katalogi

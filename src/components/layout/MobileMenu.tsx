@@ -26,7 +26,7 @@ export function MobileMenu({ primaryPhone }: MobileMenuProps) {
         <div className="fixed inset-x-0 top-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 p-6 shadow-xl z-50 flex flex-col gap-4 animate-in fade-in slide-in-from-top-4">
           <nav className="flex flex-col gap-4 text-base font-medium text-slate-800">
             <Link
-              href="/#models"
+              href="/models"
               onClick={() => setIsOpen(false)}
               className="hover:text-sky-600 transition-colors py-1"
             >
