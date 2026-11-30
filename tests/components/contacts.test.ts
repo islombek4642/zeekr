@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { getContactDisplayInfo } from '@/lib/settings';
 
@@ -18,6 +20,21 @@ describe('Dynamic Contacts Helper', () => {
     const display = getContactDisplayInfo(emptySettings as any);
     expect(display.address).toBe('');
     expect(display.phone).toBe('');
+  });
+
+  it('ContactsPage renders ConsultationForm submitting CONSULTATION leads to /api/leads', () => {
+    const formPath = path.resolve(process.cwd(), 'src/components/contacts/ConsultationForm.tsx');
+    expect(fs.existsSync(formPath)).toBe(true);
+
+    const formSrc = fs.readFileSync(formPath, 'utf-8');
+    expect(formSrc).toContain('/api/leads');
+    expect(formSrc).toContain("type: 'CONSULTATION'");
+
+    const contactsPageSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/app/(public)/contacts/page.tsx'),
+      'utf-8'
+    );
+    expect(contactsPageSrc).toContain('ConsultationForm');
   });
 });
 

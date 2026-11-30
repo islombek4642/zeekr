@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
 import { getSiteSettings } from '@/lib/settings';
+import { getCarModels } from '@/lib/data-provider';
 import { getCurrentLocale, getTranslations } from '@/lib/i18n';
 import { InteractiveMap } from '@/components/contacts/InteractiveMap';
+import { ConsultationForm } from '@/components/contacts/ConsultationForm';
 import { MapPin, Phone, Mail, Clock, Send, ShieldCheck } from 'lucide-react';
 import { formatPhoneNumber } from '@/lib/utils';
 
@@ -13,8 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactsPage() {
-  const [settings, locale] = await Promise.all([
+  const [settings, models, locale] = await Promise.all([
     getSiteSettings(),
+    getCarModels(),
     getCurrentLocale(),
   ]);
   const t = getTranslations(locale);
@@ -166,6 +169,9 @@ export default async function ContactsPage() {
             </div>
           </div>
         </div>
+
+        {/* CONSULTATION FORM */}
+        <ConsultationForm models={models.map((m) => ({ id: m.id, name: m.name }))} />
 
       </div>
     </main>
