@@ -6,7 +6,11 @@ import { Pagination } from './Pagination';
 import { paginateItems, ADMIN_PAGE_SIZE } from '@/lib/pagination';
 import { updateLeadStatusAction } from '@/app/actions/adminLeadActions';
 import { formatPhoneNumber } from '@/lib/utils';
-import { getLeadTypeLabel } from '@/lib/lead-workflow';
+import {
+  getLeadTypeLabel,
+  getLeadStatusOptionsForType,
+  isValidStatusTransition,
+} from '@/lib/lead-workflow';
 import {
   Phone,
   Send,
@@ -14,8 +18,6 @@ import {
   Clock,
   Search,
   MessageSquare,
-  ChevronDown,
-  Check,
   AlertCircle,
 } from 'lucide-react';
 
@@ -49,8 +51,26 @@ interface LeadTableProps {
   initialLeads: LeadItem[];
 }
 
+const TYPE_OPTIONS = [
+  { label: 'Barchasi', value: 'ALL' },
+  { label: 'Test-drayv', value: 'TEST_DRIVE' },
+  { label: 'Bron qilish', value: 'CAR_RESERVE' },
+  { label: 'Servis', value: 'SERVICE' },
+  { label: 'Konsultatsiya', value: 'CONSULTATION' },
+];
+
+const STATUS_FILTER_OPTIONS = [
+  { label: 'Barchasi', value: 'ALL' },
+  { label: 'Yangi', value: 'NEW' },
+  { label: 'Bog’lanildi', value: 'CONTACTED' },
+  { label: 'Belgilandi / Band', value: 'SCHEDULED' },
+  { label: 'Yakunlangan', value: 'DEAL_WON' },
+  { label: 'Bekor', value: 'CANCELLED' },
+];
+
 export function LeadTable({ initialLeads }: LeadTableProps) {
   const [leads, setLeads] = useState<LeadItem[]>(initialLeads);
+  const [filterType, setFilterType] = useState<string>('ALL');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeNoteModalLeadId, setActiveNoteModalLeadId] = useState<string | null>(null);
@@ -59,16 +79,10 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  const statusOptions = [
-    { label: 'Barchasi', value: 'ALL' },
-    { label: 'Yangi', value: 'NEW' },
-    { label: 'Bog’lanildi', value: 'CONTACTED' },
-    { label: 'Belgilandi', value: 'SCHEDULED' },
-    { label: 'Shartnoma', value: 'DEAL_WON' },
-    { label: 'Bekor', value: 'CANCELLED' },
-  ];
-
   const filteredLeads = leads.filter((lead) => {
+    if (filterType !== 'ALL' && lead.type !== filterType) {
+      return false;
+    }
     if (filterStatus !== 'ALL' && lead.status !== filterStatus) {
       return false;
     }
@@ -137,9 +151,37 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
     setUpdatingLeadId(null);
   };
 
+  const renderScheduleOrDetail = (lead: LeadItem) => {
+    if (lead.preferredDate) {
+      return (
+        <div className="space-y-0.5">
+          <div className="font-semibold text-slate-800 flex items-center gap-1">
+            <Calendar className="w-3 h-3 text-slate-400" />
+            {new Date(lead.preferredDate).toLocaleDateString('uz-UZ')}
+          </div>
+          {lead.preferredTime && (
+            <div className="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
+              <Clock className="w-3 h-3 text-slate-400" />
+              {lead.preferredTime}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (lead.type === 'CAR_RESERVE') {
+      return (
+        <span className="text-[11px] text-amber-700 bg-amber-50/80 border border-amber-200/60 px-2 py-0.5 rounded-md font-medium inline-block">
+          Shartnoma / Aloqa kutilmoqda
+        </span>
+      );
+    }
+
+    return <span className="text-slate-400 italic text-[11px]">Aloqa kutilmoqda</span>;
+  };
+
   return (
-    <div className="space-y-6">
-      
+    <div className="space-y-4">
       {errorMsg && (
         <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs font-semibold text-red-600 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -147,14 +189,42 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
         </div>
       )}
 
-      {/* FILTERS & SEARCH BAR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200">
-        
-        {/* STATUS PILLS */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {statusOptions.map((opt) => (
+      {/* LEAD TYPE TABS */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-2xl border border-slate-200">
+        {TYPE_OPTIONS.map((opt) => {
+          const count =
+            opt.value === 'ALL'
+              ? leads.length
+              : leads.filter((l) => l.type === opt.value).length;
+          return (
             <button
               key={opt.value}
+              type="button"
+              onClick={() => {
+                setFilterType(opt.value);
+                setCurrentPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                filterType === opt.value
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/60'
+              }`}
+            >
+              {opt.label}
+              <span className="ml-1.5 opacity-75 text-[10px] font-mono">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* STATUS FILTERS & SEARCH BAR */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+        {/* STATUS PILLS */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {STATUS_FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
               onClick={() => {
                 setFilterStatus(opt.value);
                 setCurrentPage(1);
@@ -168,7 +238,7 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
               {opt.label}
               {opt.value !== 'ALL' && (
                 <span className="ml-1.5 opacity-60 text-[10px] font-mono">
-                  {leads.filter((l) => l.status === opt.value).length}
+                  {leads.filter((l) => (filterType === 'ALL' || l.type === filterType) && l.status === opt.value).length}
                 </span>
               )}
             </button>
@@ -189,7 +259,6 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
             className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 bg-slate-50/50"
           />
         </div>
-
       </div>
 
       {/* LEADS TABLE */}
@@ -212,6 +281,7 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
                     : lead.model
                     ? lead.model.name
                     : 'Umumiy';
+                const statusOptions = getLeadStatusOptionsForType(lead.type);
 
                 return (
                   <div key={lead.id} className="p-4 space-y-3 text-xs">
@@ -239,7 +309,7 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
                           </a>
                         </div>
                       </div>
-                      <LeadStatusBadge status={lead.status} />
+                      <LeadStatusBadge status={lead.status} type={lead.type} />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
@@ -247,14 +317,9 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
                         {getLeadTypeLabel(lead.type)}
                       </span>
                       <span className="font-semibold text-slate-900">{vehicleDisplay}</span>
-                      {lead.preferredDate && (
-                        <span className="text-slate-500 flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-slate-400" />
-                          {new Date(lead.preferredDate).toLocaleDateString('uz-UZ')}
-                          {lead.preferredTime ? ` (${lead.preferredTime})` : ''}
-                        </span>
-                      )}
                     </div>
+
+                    <div>{renderScheduleOrDetail(lead)}</div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <select
@@ -263,11 +328,15 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
                         onChange={(e) => handleStatusChange(lead.id, e.target.value)}
                         className="text-[11px] font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none"
                       >
-                        <option value="NEW">Yangi</option>
-                        <option value="CONTACTED">Bog’lanildi</option>
-                        <option value="SCHEDULED">Belgilandi</option>
-                        <option value="DEAL_WON">Shartnoma qilindi</option>
-                        <option value="CANCELLED">Bekor qilindi</option>
+                        {statusOptions.map((opt) => (
+                          <option
+                            key={opt.value}
+                            value={opt.value}
+                            disabled={!isValidStatusTransition(lead.status, opt.value)}
+                          >
+                            {opt.label}
+                          </option>
+                        ))}
                       </select>
 
                       <button
@@ -296,148 +365,138 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
             {/* DESKTOP TABLE */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
-                <tr>
-                  <th className="px-5 py-3">Mijoz / Aloqa</th>
-                  <th className="px-5 py-3">Ariza turi</th>
-                  <th className="px-5 py-3">Avtomobil</th>
-                  <th className="px-5 py-3">Kutilgan sana & vaqt</th>
-                  <th className="px-5 py-3">Holat (Pipeline)</th>
-                  <th className="px-5 py-3">Menejer izohi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {paginated.items.map((lead) => {
-                  const rawPhone = lead.phone.replace(/\D/g, '');
-                  const cleanPhone = rawPhone.startsWith('998') ? rawPhone : `998${rawPhone}`;
-                  const tgLink = `https://t.me/+${cleanPhone}`;
+                <thead className="bg-slate-50 border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
+                    <th className="px-5 py-3">Mijoz / Aloqa</th>
+                    <th className="px-5 py-3">Ariza turi</th>
+                    <th className="px-5 py-3">Avtomobil</th>
+                    <th className="px-5 py-3">Sana / Tafsilot</th>
+                    <th className="px-5 py-3">Holat (Pipeline)</th>
+                    <th className="px-5 py-3">Menejer izohi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {paginated.items.map((lead) => {
+                    const rawPhone = lead.phone.replace(/\D/g, '');
+                    const cleanPhone = rawPhone.startsWith('998') ? rawPhone : `998${rawPhone}`;
+                    const tgLink = `https://t.me/+${cleanPhone}`;
 
-                  const vehicleDisplay =
-                    lead.inventoryItem
-                      ? `${lead.inventoryItem.trim.model.name} (${lead.inventoryItem.exteriorColor})`
-                      : lead.model
-                      ? lead.model.name
-                      : 'Umumiy';
+                    const vehicleDisplay =
+                      lead.inventoryItem
+                        ? `${lead.inventoryItem.trim.model.name} (${lead.inventoryItem.exteriorColor})`
+                        : lead.model
+                        ? lead.model.name
+                        : 'Umumiy';
+                    const statusOptions = getLeadStatusOptionsForType(lead.type);
 
-                  return (
-                    <tr key={lead.id} className="hover:bg-slate-50/70 transition-colors">
-                      {/* CLIENT & CONTACTS */}
-                      <td className="px-5 py-4">
-                        <div className="font-bold text-slate-900 text-sm">
-                          {lead.fullName}
-                        </div>
-                        <div className="flex items-center gap-2 mt-1">
-                          <a
-                            href={`tel:${lead.phone}`}
-                            className="font-mono text-slate-600 hover:text-emerald-600 flex items-center gap-1 hover:underline"
-                          >
-                            <Phone className="w-3 h-3 text-slate-400" />
-                            {formatPhoneNumber(lead.phone)}
-                          </a>
-                          <a
-                            href={tgLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-slate-400 hover:text-sky-500 transition-colors p-0.5"
-                            title="Telegram orqali yozish"
-                          >
-                            <Send className="w-3 h-3" />
-                          </a>
-                        </div>
-                        <div className="text-[10px] text-slate-400 mt-1">
-                          {new Date(lead.createdAt).toLocaleString('uz-UZ')}
-                        </div>
-                      </td>
-
-                      {/* LEAD TYPE */}
-                      <td className="px-5 py-4">
-                        <span className="font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md text-[11px] inline-block">
-                          {getLeadTypeLabel(lead.type)}
-                        </span>
-                      </td>
-
-                      {/* VEHICLE */}
-                      <td className="px-5 py-4 font-semibold text-slate-900">
-                        <div>{vehicleDisplay}</div>
-                        {lead.inventoryItem?.vinOrCode && (
-                          <div className="text-[10px] font-mono text-slate-400 font-normal">
-                            VIN: {lead.inventoryItem.vinOrCode}
+                    return (
+                      <tr key={lead.id} className="hover:bg-slate-50/70 transition-colors">
+                        {/* CLIENT & CONTACTS */}
+                        <td className="px-5 py-4">
+                          <div className="font-bold text-slate-900 text-sm">
+                            {lead.fullName}
                           </div>
-                        )}
-                      </td>
-
-                      {/* APPOINTMENT DATE */}
-                      <td className="px-5 py-4 text-slate-600">
-                        {lead.preferredDate ? (
-                          <div className="space-y-0.5">
-                            <div className="font-semibold text-slate-800 flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-slate-400" />
-                              {new Date(lead.preferredDate).toLocaleDateString('uz-UZ')}
-                            </div>
-                            {lead.preferredTime && (
-                              <div className="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
-                                <Clock className="w-3 h-3 text-slate-400" />
-                                {lead.preferredTime}
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 italic">Belgilanmagan</span>
-                        )}
-                      </td>
-
-                      {/* STATUS SELECTOR */}
-                      <td className="px-5 py-4">
-                        <div className="space-y-1.5">
-                          <LeadStatusBadge status={lead.status} />
-                          <div>
-                            <select
-                              value={lead.status}
-                              disabled={updatingLeadId === lead.id}
-                              onChange={(e) => handleStatusChange(lead.id, e.target.value)}
-                              className="text-[11px] font-medium bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          <div className="flex items-center gap-2 mt-1">
+                            <a
+                              href={`tel:${lead.phone}`}
+                              className="font-mono text-slate-600 hover:text-emerald-600 flex items-center gap-1 hover:underline"
                             >
-                              <option value="NEW">Yangi</option>
-                              <option value="CONTACTED">Bog’lanildi</option>
-                              <option value="SCHEDULED">Belgilandi</option>
-                              <option value="DEAL_WON">Shartnoma qilindi</option>
-                              <option value="CANCELLED">Bekor qilindi</option>
-                            </select>
+                              <Phone className="w-3 h-3 text-slate-400" />
+                              {formatPhoneNumber(lead.phone)}
+                            </a>
+                            <a
+                              href={tgLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-slate-400 hover:text-sky-500 transition-colors p-0.5"
+                              title="Telegram orqali yozish"
+                            >
+                              <Send className="w-3 h-3" />
+                            </a>
                           </div>
-                        </div>
-                      </td>
+                          <div className="text-[10px] text-slate-400 mt-1">
+                            {new Date(lead.createdAt).toLocaleString('uz-UZ')}
+                          </div>
+                        </td>
 
-                      {/* MANAGER NOTES */}
-                      <td className="px-5 py-4">
-                        <div className="max-w-xs space-y-1.5">
-                          {lead.managerNotes ? (
-                            <p className="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100 whitespace-pre-wrap font-mono leading-relaxed line-clamp-3">
-                              {lead.managerNotes}
-                            </p>
-                          ) : (
-                            <span className="text-[11px] text-slate-400 italic block">
-                              Izoh yo&apos;q
-                            </span>
+                        {/* LEAD TYPE */}
+                        <td className="px-5 py-4">
+                          <span className="font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md text-[11px] inline-block">
+                            {getLeadTypeLabel(lead.type)}
+                          </span>
+                        </td>
+
+                        {/* VEHICLE */}
+                        <td className="px-5 py-4 font-semibold text-slate-900">
+                          <div>{vehicleDisplay}</div>
+                          {lead.inventoryItem?.vinOrCode && (
+                            <div className="text-[10px] font-mono text-slate-400 font-normal">
+                              VIN: {lead.inventoryItem.vinOrCode}
+                            </div>
                           )}
+                        </td>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveNoteModalLeadId(lead.id);
-                              setNewNote('');
-                            }}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900 hover:underline"
-                          >
-                            <MessageSquare className="w-3 h-3" />
-                            <span>Izoh qo&apos;shish</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        {/* APPOINTMENT DATE OR RESERVATION DETAIL */}
+                        <td className="px-5 py-4 text-slate-600">
+                          {renderScheduleOrDetail(lead)}
+                        </td>
+
+                        {/* STATUS SELECTOR */}
+                        <td className="px-5 py-4">
+                          <div className="space-y-1.5">
+                            <LeadStatusBadge status={lead.status} type={lead.type} />
+                            <div>
+                              <select
+                                value={lead.status}
+                                disabled={updatingLeadId === lead.id}
+                                onChange={(e) => handleStatusChange(lead.id, e.target.value)}
+                                className="text-[11px] font-medium bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                              >
+                                {statusOptions.map((opt) => (
+                                  <option
+                                    key={opt.value}
+                                    value={opt.value}
+                                    disabled={!isValidStatusTransition(lead.status, opt.value)}
+                                  >
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* MANAGER NOTES */}
+                        <td className="px-5 py-4">
+                          <div className="max-w-xs space-y-1.5">
+                            {lead.managerNotes ? (
+                              <p className="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100 whitespace-pre-wrap font-mono leading-relaxed line-clamp-3">
+                                {lead.managerNotes}
+                              </p>
+                            ) : (
+                              <span className="text-[11px] text-slate-400 italic block">
+                                Izoh yo&apos;q
+                              </span>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveNoteModalLeadId(lead.id);
+                                setNewNote('');
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900 hover:underline"
+                            >
+                              <MessageSquare className="w-3 h-3" />
+                              <span>Izoh qo&apos;shish</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </>
         )}
@@ -484,8 +543,6 @@ export function LeadTable({ initialLeads }: LeadTableProps) {
           </div>
         </div>
       )}
-
     </div>
   );
 }
-

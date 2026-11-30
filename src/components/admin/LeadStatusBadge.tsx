@@ -1,4 +1,5 @@
 import React from 'react';
+import { getLeadStatusLabel } from '@/lib/lead-workflow';
 
 export const STATUS_CONFIG: Record<
   string,
@@ -31,20 +32,20 @@ export const STATUS_CONFIG: Record<
   },
 };
 
-export function LeadStatusBadge({ status }: { status: string }) {
+export function LeadStatusBadge({ status, type }: { status: string; type?: string }) {
   const config = STATUS_CONFIG[status] || {
     label: status,
     badgeClass: 'bg-slate-50 text-slate-700 border-slate-200',
     dotClass: 'bg-slate-400',
   };
+  const label = getLeadStatusLabel(status, type);
 
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${config.badgeClass}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${config.dotClass}`} />
-      {config.label}
+      {label}
     </span>
   );
 }
-

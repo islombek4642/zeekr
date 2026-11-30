@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { getSiteSettings } from '@/lib/settings';
 import { formatPhoneNumber, formatCurrencyUZS } from '@/lib/utils';
 import { getLeadTypeLabel } from '@/lib/lead-workflow';
+import { LeadStatusBadge } from '@/components/admin/LeadStatusBadge';
 import Link from 'next/link';
 import {
   Users,
@@ -178,13 +179,7 @@ export default async function AdminDashboardPage() {
                           {formatPhoneNumber(lead.phone)}
                         </a>
                       </div>
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                          isNew ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
-                        }`}
-                      >
-                        {isNew ? 'Yangi' : lead.status}
-                      </span>
+                      <LeadStatusBadge status={lead.status} type={lead.type} />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
                       <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
@@ -250,15 +245,7 @@ export default async function AdminDashboardPage() {
                         })}
                       </td>
                       <td className="px-5 py-3.5">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            isNew
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-100 text-emerald-800'
-                          }`}
-                        >
-                          {isNew ? 'Yangi' : lead.status}
-                        </span>
+                        <LeadStatusBadge status={lead.status} type={lead.type} />
                       </td>
                     </tr>
                   );
