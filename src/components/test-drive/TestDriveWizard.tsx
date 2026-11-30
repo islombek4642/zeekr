@@ -136,6 +136,13 @@ export function TestDriveWizard({
           </div>
         </div>
 
+        <div className="flex items-start gap-2.5 text-left bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 mb-8 text-xs text-amber-900">
+          <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <span>
+            <strong>Eslatma:</strong> Test-drayvga kelishda amaldagi haydovchilik guvohnomasi (prava) asl nusxasi o&apos;zingiz bilan bo&apos;lishi shart.
+          </span>
+        </div>
+
         <button
           onClick={() => {
             setIsSuccess(false);
@@ -407,6 +414,13 @@ export function TestDriveWizard({
                 placeholder="Haydovchilik staji, o'zingiz bilan sherik kelishi va boshqalar..."
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 text-slate-900 resize-none"
               />
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3.5 text-xs text-amber-900">
+              <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                Test-drayvga kelishda amaldagi haydovchilik guvohnomasi (prava) o&apos;zingiz bilan bo&apos;lishi shart.
+              </span>
             </div>
           </div>
 
