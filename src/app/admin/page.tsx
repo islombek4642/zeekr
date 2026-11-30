@@ -3,6 +3,8 @@ import { getSiteSettings } from '@/lib/settings';
 import { formatPhoneNumber, formatCurrencyUZS } from '@/lib/utils';
 import { getLeadTypeLabel } from '@/lib/lead-workflow';
 import { LeadStatusBadge } from '@/components/admin/LeadStatusBadge';
+import { DashboardCharts } from '@/components/admin/DashboardCharts';
+import { buildDashboardAnalytics } from '@/lib/dashboard-analytics';
 import Link from 'next/link';
 import {
   Users,
@@ -23,10 +25,11 @@ export default async function AdminDashboardPage() {
   let inStockCount = 0;
   let inTransitCount = 0;
   let recentLeads: any[] = [];
+  let leadStatRows: Array<{ type: string; status: string; createdAt: Date }> = [];
   let settings = await getSiteSettings();
 
   try {
-    const [tLeads, nLeads, isCount, itCount, rLeads] = await Promise.all([
+    const [tLeads, nLeads, isCount, itCount, rLeads, allStatRows] = await Promise.all([
       prisma.lead.count(),
       prisma.lead.count({ where: { status: 'NEW' } }),
       prisma.inventoryItem.count({ where: { status: 'IN_STOCK' } }),
@@ -41,15 +44,25 @@ export default async function AdminDashboardPage() {
           },
         },
       }),
+      prisma.lead.findMany({
+        select: {
+          type: true,
+          status: true,
+          createdAt: true,
+        },
+      }),
     ]);
     totalLeads = tLeads;
     newLeads = nLeads;
     inStockCount = isCount;
     inTransitCount = itCount;
     recentLeads = rLeads;
+    leadStatRows = allStatRows;
   } catch (err) {
     console.error('Error fetching admin dashboard stats:', err);
   }
+
+  const analytics = buildDashboardAnalytics(leadStatRows);
 
   const stats = [
     {
@@ -140,6 +153,9 @@ export default async function AdminDashboardPage() {
           );
         })}
       </div>
+
+      {/* ANALYTICS CHARTS */}
+      <DashboardCharts analytics={analytics} />
 
       {/* RECENT LEADS SECTION */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
